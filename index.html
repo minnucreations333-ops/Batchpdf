@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BatchPDF — Convert and compress files to PDF in your browser</title>
+  <meta name="description" content="Turn 200+ images, text files and PDFs into one ZIP of PDFs. Files are processed in your browser and never uploaded.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='sans-serif'>B</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav wrap">
+    <a class="logo" href="#top"><span>B</span>BatchPDF</a>
+    <nav><a href="#tool">Tool</a><a href="#how">How it works</a><a href="#privacy">Privacy</a></nav>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <p class="pill hero-in">Runs in your browser · No sign-up</p>
+      <h1 class="hero-in">200+ files in.<br><em>One tidy ZIP of PDFs</em> out.</h1>
+      <p class="lead hero-in">Select hundreds of files at once, convert them to PDF, compress the images, and download everything in a single ZIP archive.</p>
+      <div class="hero-in"><a class="btn primary" href="#tool">Start converting</a></div>
+      <ul class="formats hero-in"><li>JPG</li><li>PNG</li><li>WEBP</li><li>GIF</li><li>BMP</li><li>TXT</li><li>MD</li><li>CSV</li><li>PDF</li></ul>
+    </section>
+
+    <section id="tool" class="wrap">
+      <div class="card">
+        <div id="dropzone" class="dropzone">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          <p><strong>Drag and drop files here</strong><br><span>or</span></p>
+          <button type="button" id="pickBtn" class="btn ghost">Choose files</button>
+          <input type="file" id="fileInput" multiple hidden>
+        </div>
+
+        <div class="stats">
+          <span class="badge" id="countBadge" aria-live="polite">0 / 200+ files selected</span>
+          <span class="size" id="totalSize">Total: 0 B</span>
+          <button type="button" id="clearBtn" class="btn text" disabled>Clear All</button>
+        </div>
+
+        <div class="filters" id="filters" hidden>
+          <input type="search" id="search" placeholder="Search by file name" aria-label="Search files">
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option>Queued</option><option>Converting</option><option>Done</option><option>Unsupported</option><option>Failed</option>
+          </select>
+        </div>
+
+        <ul id="fileList" class="file-list"></ul>
+        <p id="emptyState" class="empty">No files yet.</p>
+
+        <fieldset class="presets" id="presets">
+          <legend>Compression</legend>
+          <label><input type="radio" name="preset" value="light"><span><b>Light</b><small>Best quality, up to 3000 px</small></span></label>
+          <label><input type="radio" name="preset" value="balanced" checked><span><b>Balanced</b><small>Good quality, up to 2000 px</small></span></label>
+          <label><input type="radio" name="preset" value="maximum"><span><b>Maximum</b><small>Smallest files, up to 1400 px</small></span></label>
+        </fieldset>
+        <p class="hint">Presets compress images. Text files and existing PDFs are not downsampled.</p>
+
+        <label class="check"><input type="checkbox" id="keepOriginals"> Add unsupported files (DOCX, PPTX etc.) to the ZIP unchanged</label>
+
+        <div class="actions">
+          <button type="button" id="convertBtn" class="btn primary big" disabled>Convert &amp; Download ZIP</button>
+          <button type="button" id="cancelBtn" class="btn ghost" hidden>Cancel</button>
+        </div>
+
+        <div id="progressBox" class="progress-box" hidden>
+          <div class="progress" role="progressbar" aria-label="Conversion progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div id="bar"></div></div>
+          <p id="progressText" aria-live="polite"></p>
+        </div>
+        <p id="notice" class="notice" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <section id="how" class="wrap section">
+      <h2 data-aos="fade-up">How it works</h2>
+      <div class="grid">
+        <article class="card" data-aos="fade-up"><span class="num">1</span><h3>Add files</h3><p>Drop a folder's worth of files or use the picker. Search, filter and remove before converting.</p></article>
+        <article class="card" data-aos="fade-up" data-aos-delay="100"><span class="num">2</span><h3>Pick a preset</h3><p>Light keeps detail. Maximum makes the smallest files. Balanced suits most documents.</p></article>
+        <article class="card" data-aos="fade-up" data-aos-delay="200"><span class="num">3</span><h3>Download the ZIP</h3><p>Files are converted one at a time, then packed into one archive on your device.</p></article>
+      </div>
+    </section>
+
+    <section id="privacy" class="wrap section">
+      <h2 data-aos="fade-up">Hosting and privacy</h2>
+      <div class="grid two">
+        <article class="card" data-aos="fade-up"><h3>Your files stay on your device</h3><p>Conversion uses <b>pdf-lib</b> and ZIP packaging uses <b>JSZip</b>, both running in your browser. This site has no upload server. The libraries themselves load from a public CDN.</p></article>
+        <article class="card" data-aos="fade-up" data-aos-delay="100"><h3>What needs a backend</h3><p>DOCX, PPTX, XLSX, HEIC and other heavy formats are not converted here. Accurate conversion needs a server or worker, for example one running LibreOffice.</p></article>
+        <article class="card" data-aos="fade-up"><h3>Browser limits</h3><p>200+ files is supported, but the real ceiling is your device's memory. On phones, convert large photo sets in smaller batches.</p></article>
+        <article class="card" data-aos="fade-up" data-aos-delay="100"><h3>Text files</h3><p>Text to PDF uses a built-in Latin font. Characters outside it, such as Hindi or emoji, appear as "?" and are flagged.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">© <span id="year"></span> BatchPDF</footer>
+
+  <dialog id="summary" aria-labelledby="summaryTitle">
+    <h2 id="summaryTitle">Your ZIP is ready</h2>
+    <dl id="summaryStats"></dl>
+    <p id="summaryNote"></p>
+    <div class="actions">
+      <a id="downloadLink" class="btn primary" href="#">Download ZIP</a>
+      <button type="button" id="closeSummary" class="btn ghost">Close</button>
+    </div>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
